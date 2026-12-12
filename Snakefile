@@ -6,8 +6,8 @@
 # listed as inputs, so editing a script reruns the step, while editing only
 # the signal-processing code of Participant 2 does not touch this rule.
 
-MAGIC_RAW = "data/raw/telescope_data.csv"      # change if your file has another name
-GWTC1_RAW = "data/raw/GWTC-1-confident.csv"
+MAGIC_RAW = "data/telescope_data.csv"      # change if your file has another name
+GWTC1_RAW = "data/GWTC-1-confident.csv"
 
 rule tabular:
     input:

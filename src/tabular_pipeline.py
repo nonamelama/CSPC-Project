@@ -1,8 +1,8 @@
 """Run the whole tabular analysis (Participant 1) with one command.
 
     python -m src.tabular_pipeline \
-        --magic data/raw/telescope_data.csv \
-        --gwtc1 data/raw/GWTC-1-confident.csv
+        --magic data/telescope_data.csv \
+        --gwtc1 data/GWTC-1-confident.csv
 
 Outputs (paths relative to the repository root):
     data/processed/magic_clean.csv, gwtc1_clean.csv
@@ -93,8 +93,8 @@ def run(
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--magic", default="data/raw/telescope_data.csv", help="MAGIC csv (with or without header)")
-    ap.add_argument("--gwtc1", default="data/raw/GWTC-1-confident.csv", help="GWTC-1 confident-events csv")
+    ap.add_argument("--magic", default="data/telescope_data.csv", help="MAGIC csv (with or without header)")
+    ap.add_argument("--gwtc1", default="data/GWTC-1-confident.csv", help="GWTC-1 confident-events csv")
     ap.add_argument("--processed-dir", default="data/processed")
     ap.add_argument("--results-dir", default="results")
     ap.add_argument("--with-ml", action="store_true", help="also train the two baseline classifiers")
@@ -102,7 +102,7 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     for label, p in (("MAGIC", args.magic), ("GWTC-1", args.gwtc1)):
         if not Path(p).exists():
-            raise SystemExit(f"{label} file not found: {p}. Put the data into data/raw/ or pass the path.")
+            raise SystemExit(f"{label} file not found: {p}. Put the data into data/ or pass the path.")
     run(args.magic, args.gwtc1, args.processed_dir, args.results_dir, args.with_ml, args.seed)
 
 
