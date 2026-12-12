@@ -1,0 +1,17 @@
+import numpy as np
+import h5py
+
+load(path):
+    with h5py.File('data/H-H1_LOSC_4_V2-1126259446-32.hdf5', 'r') as hh1:
+        data_strain = hh1.get('strain')
+        strain = np.array(data_strain.get('Strain'))
+        strain_ds = hh1['strain']['Strain']
+        dt = float(strain_ds.attrs['Xspacing'])
+        fs = 1/dt
+    if strain.size == 0 or not np.all(np.isfinite(strain)) or dt<=0:
+        return ValueError
+    return(strain,fs)
+
+path = "data/H-H1_LOSC_4_V2-1126259446-32.hdf5"
+load(path)
+          
