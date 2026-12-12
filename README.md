@@ -5,10 +5,14 @@ This part analyses two catalogues: MAGIC Gamma Telescope (gamma vs hadron shower
 
 ## Data
 
-- MAGIC Gamma Telescope: UCI Machine Learning Repository, https://archive.ics.uci.edu/dataset/159/magic+gamma+telescope
-  (file in this repo: `data/raw/telescope_data.csv`, 19,020 rows, 10 features + class g/h)
-- GWTC-1 confident events: GWOSC, https://www.gwosc.org/eventapi/html/GWTC-1-confident/
-  (file in this repo: `data/raw/GWTC-1-confident.csv`, 11 events)
+- MAGIC Gamma Telescope (UCI): https://archive.ics.uci.edu/dataset/159/magic+gamma+telescope
+  File in this repo: `data/telescope_data.csv` (19,020 rows, 10 features + class g/h)
+- GWTC-1 confident events (GWOSC): https://www.gwosc.org/eventapi/html/GWTC-1-confident/
+  File in this repo: `data/GWTC-1-confident.csv` (11 events)
+
+Other datasets used in the course (not part of this analysis):
+- Heart Disease (UCI): https://archive.ics.uci.edu/dataset/45/heart+disease
+- Concrete Compressive Strength (UCI): https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength
 
 ## Setup
 
@@ -25,14 +29,15 @@ Tests:
 
     pytest -v
 
-Outputs go to `data/processed/` and `results/` (created automatically, not tracked by git).
+Outputs go to `results/` and `data/processed/` (created automatically, not tracked by git).
 
 ## Repository layout
 
-- `src/` analysis code (`io_tabular.py` loading and cleaning, `stats_models.py` statistics, `plots_tabular.py` figures, `tabular_pipeline.py` the whole run)
+- `src/` analysis code: `io_tabular.py` (loading and cleaning), `stats_models.py` (statistics), `plots_tabular.py` (figures), `tabular_pipeline.py` (whole run)
 - `tests/` pytest tests on synthetic data
+- `data/` input data
 - `Snakefile` automation
-- `environment.yml` pinned environment
+- `environment.yml` environment
 
 ## Author
 
