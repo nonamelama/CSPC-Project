@@ -64,4 +64,4 @@ rule gw_signal:
 
 rule clean:
     shell:
-        "rm -rf data/processed results src/__pycache__ tests/__pycache__ .pytest_cache"
+        """python -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('data/processed', 'results', 'src/__pycache__', 'tests/__pycache__', '.pytest_cache')]" """

@@ -10,7 +10,4 @@ dependencies:
   - scikit-learn
   - h5py
   - pytest
-  - pip
-  - pip:
-      - snakemake
-      - ucimlrepo
+  - snakemake-minimal
