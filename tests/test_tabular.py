@@ -11,10 +11,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src import io_tabular as io
-from src import plots_tabular as pt
-from src import stats_models as sm
-from src import tabular_pipeline as tp
+from sklearn.metrics import confusion_matrix
+from sklearn.tree import DecisionTreeClassifier
+from src import tabular as io
+from src import tabular as pt
+from src import tabular as sm
+from src import tabular as tp
 
 
 # --------------------------------------------------------------------------
@@ -338,3 +340,36 @@ def test_pipeline_is_reproducible(tmp_path):
     b = tp.run(magic_csv, gw_csv, tmp_path / "p2", tmp_path / "r2", **kw)
     for key in ("table1", "table2", "gwtc1_corr", "magic_normality"):
         pd.testing.assert_frame_equal(pd.read_csv(a[key]), pd.read_csv(b[key]))
+
+
+def _separable(n=300, seed=0):
+    rng = np.random.default_rng(seed)
+    g = rng.normal(0, 1, (n, len(io.MAGIC_FEATURES)))
+    h = rng.normal(5, 1, (n, len(io.MAGIC_FEATURES)))
+    df = pd.DataFrame(np.vstack([g, h]), columns=io.MAGIC_FEATURES)
+    df[io.MAGIC_CLASS] = ["g"] * n + ["h"] * n
+    return df
+
+
+def test_confusion_matrix_known_values():
+    tn, fp, fn, tp = confusion_matrix([1, 1, 0, 0, 1], [1, 0, 0, 1, 1], labels=[0, 1]).ravel()
+    assert (tp, fp, fn, tn) == (2, 1, 1, 1)
+
+
+def test_knn_sweep_separable_data_is_accurate():
+    out = tp.knn_depth_sweep(_separable())
+    assert out[out["model"] == "knn"]["test_acc"].max() > 0.95
+
+
+def test_tree_depth_one_has_two_leaves():
+    Xtr, Xte, ytr, yte = tp._split(_separable())
+    t = DecisionTreeClassifier(max_depth=1, random_state=0).fit(Xtr, ytr)
+    assert t.get_n_leaves() == 2
+
+
+def test_final_models_shapes():
+    metrics, thr, imp = tp.final_models(_separable())
+    assert set(metrics["model"]) == {"knn", "tree"}
+    assert len(thr) == 8
+    assert len(imp) == 2 * len(io.MAGIC_FEATURES)
+    assert metrics["f1"].between(0, 1).all()

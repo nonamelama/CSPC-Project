@@ -1,11 +1,8 @@
-import sys
 import os
-sys.path.insert(0, "src")
-
 import numpy as np
 import pytest
-from dsp import flt
-from sonify import make_wav
+from src.gw_signal import flt, make_wav
+
 
 def test_bandpass():
     fs = 4096.0
@@ -18,6 +15,7 @@ def test_bandpass():
     mid = slice(int(1.0 * fs), int(3.0 * fs))
     assert np.allclose(clean[mid], sig[mid], atol=0.05)
 
+
 def test_invalid_band():
     fs = 4096.0
     x = np.ones(1024)
@@ -25,6 +23,7 @@ def test_invalid_band():
         flt(x, fs, 10, 350.0, 35.0)
     with pytest.raises(ValueError):
         flt(x, fs, 10, -10.0, 350.0)
+
 
 def test_sonify(tmp_path):
     fs = 4096.0

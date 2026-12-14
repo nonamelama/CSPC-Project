@@ -21,8 +21,9 @@ Outputs go to `results/` and `data/processed/` (generated, not tracked by git).
 
 ## Author
 Participant 1 - Narmin Khalilova (tabular data)
-=======
-Report of the project
+
+---
+
 ## Part 2: Gravitational-Wave Signal Processing & Sonification (GW150914)
 
 This module analyses raw strain recordings of the binary black hole merger **GW150914** from the LIGO Hanford (`H1`) and Livingston (`L1`) detectors, extracts physical arrival-time and SNR metrics, generates diagnostic plots, and sonifies the merger chirp into stereo audio.
@@ -33,10 +34,10 @@ This module analyses raw strain recordings of the binary black hole merger **GW1
   - `data/L-L1_LOSC_4_V2-1126259446-32.hdf5` (32 s, `4096 Hz`, 131,072 samples)
 
 ### Pipeline Structure
-- `src/dsp.py` — loads HDF5 strain arrays, applies a Tukey window ($\alpha = 0.1$) and a 4th-order zero-phase Butterworth bandpass filter (`35–350 Hz`), computes moving-average envelopes (`0.02 s` window), estimates the `H1`–`L1` time lag via cross-correlation with inverted `L1`, and saves metrics to `results/tables/metrics.csv`.
-- `src/sonify.py` — extracts a `2.0 s` window (`15.4–17.4 s`) around the merger, normalizes amplitude to `0.9` of full scale, and exports a 16-bit stereo WAV file slowed down by 2× (`2048 Hz` sample rate, `4.0 s` duration; left channel = `H1`, right channel = `L1`) to `results/chirp.wav`.
-- `src/plot.py` — generates `results/figures/waveforms.png` and `results/figures/spectrogram.png`.
-- `tests/test_dsp_sonify.py` — unit tests (`pytest`) checking bandpass filtering on synthetic signals, invalid frequency bounds (`ValueError`), and audio output validity.
+- `src/gw_signal.py` — loads HDF5 strain arrays, applies a Tukey window ($\alpha = 0.1$) and a 4th-order zero-phase Butterworth bandpass filter (`35–350 Hz`), computes moving-average envelopes (`0.02 s` window), estimates the `H1`–`L1` time lag via cross-correlation with inverted `L1`, and saves metrics to `results/tables/metrics.csv`.
+- `src/gw_signal.py` — extracts a `2.0 s` window (`15.4–17.4 s`) around the merger, normalizes amplitude to `0.9` of full scale, and exports a 16-bit stereo WAV file slowed down by 2× (`2048 Hz` sample rate, `4.0 s` duration; left channel = `H1`, right channel = `L1`) to `results/chirp.wav`.
+- `src/gw_signal.py` — generates `results/figures/waveforms.png` and `results/figures/spectrogram.png`.
+- `tests/test_gw_signal.py` — unit tests (`pytest`) checking bandpass filtering on synthetic signals, invalid frequency bounds (`ValueError`), and audio output validity.
 
 ### Results (`GW150914`)
 
