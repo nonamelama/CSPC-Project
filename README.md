@@ -2,6 +2,7 @@
 
 Course project for Computer Science for Physics and Chemistry (UFAZ).
 This part analyses two catalogues: MAGIC Gamma Telescope (gamma vs hadron showers) and GWTC-1 (gravitational-wave events).
+The pipeline in `src/tabular.py` (with 29 unit tests in `tests/test_tabular.py`) covers the core practices from **PW1–PW5**: reproducible environments, automated pipelines, statistical testing, Monte Carlo error propagation, and supervised classification.
 
 ## Data
 - MAGIC Gamma Telescope (UCI): https://archive.ics.uci.edu/dataset/159/magic+gamma+telescope
@@ -13,14 +14,20 @@ This part analyses two catalogues: MAGIC Gamma Telescope (gamma vs hadron shower
     conda env create -f environment.yml
     conda activate cspc
 
-## Run
-    snakemake --cores 1      # full pipeline
-    pytest -v                # tests
+The single-channel `conda-forge` environment and Python-based `Snakefile` work out of the box on **Windows, macOS, and Linux**.
 
-Outputs go to `results/` and `data/processed/` (tracked in git and reproduced via snakemake --cores 1).
+## Run
+    snakemake --cores 1                               # full pipeline
+    snakemake clean --cores 1 && snakemake --cores 1  # wipe results/ and rebuild from scratch
+    pytest -v                                         # unit tests
+
+## Customization & Notes
+- **Custom datasets / seeds:** run `python -m src.tabular --magic <path> --gwtc1 <path> --seed 123` to test other files or check split stability.
+- **Model & plot parameters:** edit `k`/`depth` in `final_models()`, `n_mc`/`n_boot` in `run()`, or features in `plot_magic_distributions()` inside `src/tabular.py` — Snakemake automatically detects changes and rebuilds affected outputs.
+- **Development:** built on the methods studied in PW1–PW5, with Claude and Gemini used as coding assistants for refactoring, edge-case testing, and Snakemake integration.
 
 ## Author
-Participant 1 - Narmin Khalilova (tabular data)
+Participant 1 - Narmin Khalilova (tabular data, statistics, ML models, and tests)
 
 ---
 
