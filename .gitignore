@@ -7,3 +7,4 @@ results/
 .snakemake/
 __pycache__/
 .vscode/
+tempCodeRunner*.py
