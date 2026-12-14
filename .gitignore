@@ -6,3 +6,4 @@ data/processed/
 results/
 .snakemake/
 __pycache__/
+.vscode/
