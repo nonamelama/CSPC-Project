@@ -18,15 +18,9 @@ Sources I have read: PW1 A/B, PW2 A/B, PW3, PW4, PW5, Lecture 5. **Lectures 1–
 | Correlation is not causation: selection effect (heavier mergers are seen farther) | discussed in `gwtc1_correlations` docstring | PW3 §6–7 (confounder) | Discussion |
 | Show uncertainty on a plot (error bars) | `plot_gwtc1_masses` → Fig. 2 | PW3 §4 (mean with uncertainty plot) | Results |
 | Monte Carlo error propagation, bootstrap interval, permutation p-value | `propagate_masses`, `spearman_bootstrap` | template lists "Monte Carlo" as a course method | Methods |
-<<<<<<< HEAD
 | Stratified split, scaler inside a pipeline, accuracy / precision / recall / F1 / confusion matrix (PW4 A6–A8, `ml_classification.py`) | `final_models` (`ml_classification.py`) | PW4 A3, A6, A7 | Methods, Results |
 | Tests: `pytest`, `pytest.approx`, `pytest.raises` | `tests/test_tabular.py` | PW1 Lab A §6.1 | Reproducibility |
 | Automation: rule with input / output / shell, code files as inputs | `Snakefile` | PW1 Lab B §3; PW4 B7 | Reproducibility |
-=======
-| Stratified split, scaler inside a pipeline, accuracy / precision / recall / F1 / confusion matrix (**optional**, team has not decided on ML) | `train_baseline_classifiers` | PW4 A3, A6, A7 | Methods, Results |
-| Tests: `pytest`, `pytest.approx`, `pytest.raises` | `tests/test_tabular.py` | PW1 Lab A §6.1 | Reproducibility |
-| Automation: rule with input / output / shell, code files as inputs | `rules/tabular.smk` | PW1 Lab B §3; PW4 B7 | Reproducibility |
->>>>>>> origin/main
 | Pinned environment | `environment.yml` | PW1 Lab A §2 | Reproducibility |
 
 ## What the code gives you for each section
@@ -46,16 +40,11 @@ Sources I have read: PW1 A/B, PW2 A/B, PW3, PW4, PW5, Lecture 5. **Lectures 1–
 - Next steps: use the full posterior samples; a classifier on MAGIC; more events (GWTC-2/3).
 
 ## When the real files arrive — 5 things to check
-<<<<<<< HEAD
 1. File names → `MAGIC_RAW`, `GWTC1_RAW` in `Snakefile` and the defaults in `tabular_pipeline.py`.
-=======
-1. File names → `MAGIC_RAW`, `GWTC1_RAW` in `rules/tabular.smk` and the defaults in `tabular_pipeline.py`.
->>>>>>> origin/main
 2. GWTC-1 column names: if `clean_gwtc1` raises "Required column … not found", it prints the available columns; send them to me.
 3. `error_convention_detected` in `data_quality_gwtc1.csv`: for GWOSC files it should be `offset_signed` (lower is negative). If it says something else, look at two rows by eye.
 4. `matches_expected_rows` should be `True` (11 events).
 5. `chirp_mass_rel_diff_vs_catalogue` in `table2_gwtc1_summary.csv` (if the catalogue has `chirp_mass_source`) should be small (a few percent); if it is large, a column has other units.
-<<<<<<< HEAD
 
 
 ## Classification (PW4 A6–A8)
@@ -63,5 +52,3 @@ Sources I have read: PW1 A/B, PW2 A/B, PW3, PW4, PW5, Lecture 5. **Lectures 1–
 - KNN sweep over K and decision-tree sweep over depth: `knn_depth_sweep`
 - Metrics TP/FP/FN/TN, accuracy, precision, recall, F1: `final_models`
 - Threshold sweep 0.3/0.5/0.7/0.9 and permutation importance: `final_models`
-=======
->>>>>>> origin/main

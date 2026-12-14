@@ -11,10 +11,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src import io_tabular as io
-from src import plots_tabular as pt
-from src import stats_models as sm
-from src import tabular_pipeline as tp
+from src import tabular as io
+from src import tabular as pt
+from src import tabular as sm
+from src import tabular as tp
 
 
 # --------------------------------------------------------------------------

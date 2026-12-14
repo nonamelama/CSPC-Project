@@ -3,8 +3,8 @@ import pandas as pd
 from sklearn.metrics import confusion_matrix
 from sklearn.tree import DecisionTreeClassifier
 
-from src import ml_classification as ml
-from src.io_tabular import MAGIC_FEATURES, MAGIC_CLASS
+from src import tabular as ml
+from src.tabular import MAGIC_FEATURES, MAGIC_CLASS
 
 
 def _separable(n=300, seed=0):
