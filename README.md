@@ -17,7 +17,7 @@ This part analyses two catalogues: MAGIC Gamma Telescope (gamma vs hadron shower
     snakemake --cores 1      # full pipeline
     pytest -v                # tests
 
-Outputs go to `results/` and `data/processed/` (generated, not tracked by git).
+Outputs go to `results/` and `data/processed/` (tracked in git and reproduced via snakemake --cores 1).
 
 ## Author
 Participant 1 - Narmin Khalilova (tabular data)
