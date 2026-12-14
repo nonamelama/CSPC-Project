@@ -13,10 +13,7 @@ import pytest
 
 from sklearn.metrics import confusion_matrix
 from sklearn.tree import DecisionTreeClassifier
-from src import tabular as io
-from src import tabular as pt
-from src import tabular as sm
-from src import tabular as tp
+from src import tabular as tb
 
 
 # --------------------------------------------------------------------------
@@ -82,8 +79,8 @@ def make_gwtc_raw(convention: str = "offset_signed") -> pd.DataFrame:
 def test_load_magic_with_and_without_header(tmp_path, header):
     p = tmp_path / "magic.csv"
     write_magic_csv(p, header=header, n=50)
-    df = io.load_magic(p)
-    assert list(df.columns) == io.MAGIC_FEATURES + [io.MAGIC_CLASS]
+    df = tb.load_magic(p)
+    assert list(df.columns) == tb.MAGIC_FEATURES + [tb.MAGIC_CLASS]
     assert len(df) == 50
 
 
@@ -95,7 +92,7 @@ def test_clean_magic_removes_dirty_rows():
     base.loc[4, "class"] = "x"             # unknown class
     dirty = pd.concat([base, base.iloc[[0]]], ignore_index=True)  # one exact duplicate
 
-    clean, rep = io.clean_magic(dirty)
+    clean, rep = tb.clean_magic(dirty)
 
     assert rep["n_raw_rows"] == 21
     assert rep["n_nan_cells_original"] == 1
@@ -105,27 +102,27 @@ def test_clean_magic_removes_dirty_rows():
     assert rep["n_rows_dropped_nan_inf_class"] == 4
     assert rep["n_duplicate_rows_removed"] == 1
     assert rep["n_clean_rows"] == len(clean) == 16
-    assert not clean[io.MAGIC_FEATURES].isna().any().any()
-    assert clean[io.MAGIC_FEATURES].dtypes.eq("float64").all()
+    assert not clean[tb.MAGIC_FEATURES].isna().any().any()
+    assert clean[tb.MAGIC_FEATURES].dtypes.eq("float64").all()
     assert set(clean["class"].astype(str)) <= {"g", "h"}
     assert rep["n_gamma"] + rep["n_hadron"] == len(clean)
 
 
 def test_validate_magic_accepts_clean_and_rejects_bad_alpha():
-    clean, _ = io.clean_magic(make_magic_df(100, seed=2))
-    assert io.validate_magic(clean)["fAlpha"] == 0
+    clean, _ = tb.clean_magic(make_magic_df(100, seed=2))
+    assert tb.validate_magic(clean)["fAlpha"] == 0
     bad = clean.copy()
     bad.loc[0, "fAlpha"] = 120.0  # an angle above 90 degrees is not physical here
     with pytest.raises(ValueError, match="fAlpha"):
-        io.validate_magic(bad)
-    assert io.validate_magic(bad, strict=False)["fAlpha"] == 1
+        tb.validate_magic(bad)
+    assert tb.validate_magic(bad, strict=False)["fAlpha"] == 1
 
 
 # --------------------------------------------------------------------------
 # io_tabular: GWTC-1
 # --------------------------------------------------------------------------
 def test_clean_gwtc1_signed_offsets():
-    clean, rep = io.clean_gwtc1(make_gwtc_raw("offset_signed"))
+    clean, rep = tb.clean_gwtc1(make_gwtc_raw("offset_signed"))
     assert rep["error_convention_detected"] == "offset_signed"
     assert rep["matches_expected_rows"] and len(clean) == 11
     first = clean.iloc[0]
@@ -135,7 +132,7 @@ def test_clean_gwtc1_signed_offsets():
 
 
 def test_clean_gwtc1_absolute_bounds_become_offsets():
-    clean, rep = io.clean_gwtc1(make_gwtc_raw("bounds"))
+    clean, rep = tb.clean_gwtc1(make_gwtc_raw("bounds"))
     assert rep["error_convention_detected"] == "bounds"
     first = clean.iloc[0]
     assert first["luminosity_distance_err_lo"] == pytest.approx(0.3 * 440)
@@ -148,15 +145,15 @@ def test_clean_gwtc1_validation_errors():
     raw = make_gwtc_raw()
     raw.loc[0, "mass_1_source"] = -5.0
     with pytest.raises(ValueError, match="non-positive"):
-        io.clean_gwtc1(raw)
+        tb.clean_gwtc1(raw)
     with pytest.raises(ValueError, match="Available columns"):
-        io.clean_gwtc1(make_gwtc_raw().drop(columns=["luminosity_distance"]))
+        tb.clean_gwtc1(make_gwtc_raw().drop(columns=["luminosity_distance"]))
 
 
 def test_clean_gwtc1_swaps_masses_when_order_is_wrong():
     raw = make_gwtc_raw()
     raw.loc[0, ["mass_1_source", "mass_2_source"]] = [30.6, 35.6]
-    clean, rep = io.clean_gwtc1(raw)
+    clean, rep = tb.clean_gwtc1(raw)
     assert rep["n_mass_order_swapped"] == 1
     assert (clean["mass_1_source"] >= clean["mass_2_source"]).all()
 
@@ -166,7 +163,7 @@ def test_clean_gwtc1_swaps_masses_when_order_is_wrong():
 # --------------------------------------------------------------------------
 def test_describe_by_class_known_numbers():
     df = pd.DataFrame({"x": [1, 2, 3, 4, 5, 10, 20, 30, 40, 50], "class": ["g"] * 5 + ["h"] * 5})
-    out = sm.describe_by_class(df, features=["x"]).set_index("class")
+    out = tb.describe_by_class(df, features=["x"]).set_index("class")
     assert out.loc["g", "median"] == pytest.approx(3.0)
     assert out.loc["g", "q1"] == pytest.approx(2.0)
     assert out.loc["g", "q3"] == pytest.approx(4.0)
@@ -176,14 +173,14 @@ def test_describe_by_class_known_numbers():
 
 
 def test_holm_adjust_known_example():
-    assert sm.holm_adjust([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
+    assert tb.holm_adjust([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
     # 0.5 -> 2 * 0.5 = 1.0 (cap); 0.9 -> 1 * 0.9 = 0.9, but the running maximum lifts it to 1.0
-    assert sm.holm_adjust([0.5, 0.9]) == pytest.approx([1.0, 1.0])
+    assert tb.holm_adjust([0.5, 0.9]) == pytest.approx([1.0, 1.0])
 
 
 def test_compare_classes_fully_separated_gives_delta_one():
     df = pd.DataFrame({"x": [4, 5, 6, 1, 2, 3], "class": ["g"] * 3 + ["h"] * 3})
-    row = sm.compare_classes(df, features=["x"]).iloc[0]
+    row = tb.compare_classes(df, features=["x"]).iloc[0]
     assert row["auc"] == pytest.approx(1.0)
     assert row["cliffs_delta"] == pytest.approx(1.0)
     assert row["effect"] == "large"
@@ -192,14 +189,14 @@ def test_compare_classes_fully_separated_gives_delta_one():
 def test_compare_classes_same_distribution_gives_delta_near_zero():
     rng = np.random.default_rng(3)
     df = pd.DataFrame({"x": rng.normal(size=4000), "class": ["g"] * 2000 + ["h"] * 2000})
-    row = sm.compare_classes(df, features=["x"]).iloc[0]
+    row = tb.compare_classes(df, features=["x"]).iloc[0]
     assert abs(row["cliffs_delta"]) < 0.06
     assert row["p_holm"] > 0.01
 
 
 def test_compare_classes_on_synthetic_magic_finds_fAlpha():
-    clean, _ = io.clean_magic(make_magic_df(1500, seed=4))
-    out = sm.compare_classes(clean)
+    clean, _ = tb.clean_magic(make_magic_df(1500, seed=4))
+    out = tb.compare_classes(clean)
     assert out.iloc[0]["feature"] in {"fAlpha", "fLength", "fWidth"}
     assert out.set_index("feature").loc["fAlpha", "significant_holm"]
     # gamma showers point at the source, so their fAlpha is SMALL -> delta < 0
@@ -214,7 +211,7 @@ def test_normality_table_detects_skewed_and_accepts_normal():
         "skewed": rng.lognormal(0, 1, size=2 * n),
         "class": ["g"] * n + ["h"] * n,
     })
-    t = sm.normality_table(df, features=["normal", "skewed"]).set_index(["feature", "class"])
+    t = tb.normality_table(df, features=["normal", "skewed"]).set_index(["feature", "class"])
     assert t.loc[("skewed", "g"), "verdict"] == "not normal"
     assert bool(t.loc[("skewed", "g"), "strongly_skewed"])
     assert t.loc[("normal", "g"), "verdict"] == "approx. normal"
@@ -223,8 +220,8 @@ def test_normality_table_detects_skewed_and_accepts_normal():
 
 def test_chirp_mass_equal_masses_and_symmetry():
     m = 10.0
-    assert sm.chirp_mass(m, m) == pytest.approx(m / 2 ** 0.2)  # analytic: m / 2^(1/5)
-    assert sm.chirp_mass(30.0, 20.0) == pytest.approx(sm.chirp_mass(20.0, 30.0))
+    assert tb.chirp_mass(m, m) == pytest.approx(m / 2 ** 0.2)  # analytic: m / 2^(1/5)
+    assert tb.chirp_mass(30.0, 20.0) == pytest.approx(tb.chirp_mass(20.0, 30.0))
 
 
 def test_chirp_mass_matches_symmetric_mass_ratio_formula():
@@ -233,12 +230,12 @@ def test_chirp_mass_matches_symmetric_mass_ratio_formula():
     m2 = rng.uniform(5, 50, 20)
     total = m1 + m2
     eta = m1 * m2 / total ** 2  # an independent route: Mc = eta^(3/5) * M
-    assert sm.chirp_mass(m1, m2) == pytest.approx(eta ** 0.6 * total)
+    assert tb.chirp_mass(m1, m2) == pytest.approx(eta ** 0.6 * total)
 
 
 def test_split_normal_percentiles_follow_the_asymmetric_errors():
     rng = np.random.default_rng(7)
-    s = sm.split_normal_samples(10.0, 1.0, 2.0, 200_000, rng)
+    s = tb.split_normal_samples(10.0, 1.0, 2.0, 200_000, rng)
     p16, p50, p84 = np.percentile(s, [16, 50, 84])
     assert p50 == pytest.approx(10.0, abs=0.05)
     assert p50 - p16 == pytest.approx(1.0, abs=0.06)
@@ -246,8 +243,8 @@ def test_split_normal_percentiles_follow_the_asymmetric_errors():
 
 
 def test_gwtc1_summary_is_consistent_with_central_values():
-    clean, _ = io.clean_gwtc1(make_gwtc_raw())
-    s = sm.gwtc1_summary(clean, n_samples=4000, seed=1)
+    clean, _ = tb.clean_gwtc1(make_gwtc_raw())
+    s = tb.gwtc1_summary(clean, n_samples=4000, seed=1)
     assert len(s) == 11
     assert (s["mass_ratio_med"] <= 1.0 + 1e-12).all()            # q = min/max
     assert (s["mass_ratio_central"] <= 1.0).all()
@@ -259,7 +256,7 @@ def test_gwtc1_summary_is_consistent_with_central_values():
 
 def test_spearman_bootstrap_monotone_data():
     x = np.arange(1, 12, dtype=float)
-    res = sm.spearman_bootstrap(x, x ** 2, n_boot=2000, seed=0)
+    res = tb.spearman_bootstrap(x, x ** 2, n_boot=2000, seed=0)
     assert res["rho"] == pytest.approx(1.0)
     assert res["ci95_lo"] == pytest.approx(1.0)
     assert res["ci95_hi"] == pytest.approx(1.0)
@@ -268,7 +265,7 @@ def test_spearman_bootstrap_monotone_data():
 
 def test_spearman_bootstrap_independent_data_has_large_p():
     rng = np.random.default_rng(8)
-    res = sm.spearman_bootstrap(rng.normal(size=30), rng.normal(size=30), n_boot=2000, seed=0)
+    res = tb.spearman_bootstrap(rng.normal(size=30), rng.normal(size=30), n_boot=2000, seed=0)
     assert abs(res["rho"]) < 0.5
     assert res["ci95_lo"] < 0.0 < res["ci95_hi"] + 0.5
     assert res["p_perm"] > 0.01
@@ -276,7 +273,7 @@ def test_spearman_bootstrap_independent_data_has_large_p():
 
 def test_latex_table_escapes_underscores(tmp_path):
     df = pd.DataFrame({"a_b": ["x_y", "z"], "c": [1, 2]})
-    path = sm.df_to_latex_tabular(df, tmp_path / "t.tex")
+    path = tb.df_to_latex_tabular(df, tmp_path / "t.tex")
     text = path.read_text()
     assert "\\begin{tabular}{lr}" in text
     assert "a\\_b" in text and "x\\_y" in text
@@ -284,23 +281,23 @@ def test_latex_table_escapes_underscores(tmp_path):
 
 
 def test_format_p_handles_underflow():
-    assert sm.format_p(0.0) == "<1e-300"
-    assert sm.format_p(0.5) == "0.500"
-    assert "e-" in sm.format_p(2e-7)
+    assert tb.format_p(0.0) == "<1e-300"
+    assert tb.format_p(0.5) == "0.500"
+    assert "e-" in tb.format_p(2e-7)
 
 
 # --------------------------------------------------------------------------
 # plots + whole pipeline
 # --------------------------------------------------------------------------
 def test_plots_write_non_empty_pdf_files(tmp_path):
-    clean, _ = io.clean_magic(make_magic_df(400, seed=10))
-    gw, _ = io.clean_gwtc1(make_gwtc_raw())
-    summary = sm.gwtc1_summary(gw, n_samples=2000, seed=0)
+    clean, _ = tb.clean_magic(make_magic_df(400, seed=10))
+    gw, _ = tb.clean_gwtc1(make_gwtc_raw())
+    summary = tb.gwtc1_summary(gw, n_samples=2000, seed=0)
     files = [
-        pt.plot_magic_distributions(clean, tmp_path / "f1.pdf"),
-        pt.plot_magic_qq(clean, tmp_path / "fs1.pdf"),
-        pt.plot_magic_correlation(sm.spearman_matrix(clean), tmp_path / "fs2.pdf"),
-        pt.plot_gwtc1_masses(summary, tmp_path / "f2.pdf", rho_text="test"),
+        tb.plot_magic_distributions(clean, tmp_path / "f1.pdf"),
+        tb.plot_magic_qq(clean, tmp_path / "fs1.pdf"),
+        tb.plot_magic_correlation(tb.spearman_matrix(clean), tmp_path / "fs2.pdf"),
+        tb.plot_gwtc1_masses(summary, tmp_path / "f2.pdf", rho_text="test"),
     ]
     for f in files:
         assert f.exists() and f.stat().st_size > 1000
@@ -312,7 +309,7 @@ def test_pipeline_end_to_end_creates_all_outputs(tmp_path):
     write_magic_csv(magic_csv, header=False, n=700, seed=11)
     make_gwtc_raw().to_csv(gw_csv, index=False)
 
-    out = tp.run(magic_csv, gw_csv, processed_dir=tmp_path / "processed",
+    out = tb.run(magic_csv, gw_csv, processed_dir=tmp_path / "processed",
                  results_dir=tmp_path / "results", n_mc=2000, n_boot=500)
 
     for key in ("magic_clean", "gwtc1_clean", "table1", "table2", "magic_mannwhitney",
@@ -322,7 +319,7 @@ def test_pipeline_end_to_end_creates_all_outputs(tmp_path):
 
     magic = pd.read_csv(out["magic_clean"])
     gw = pd.read_csv(out["gwtc1_clean"])
-    for df, needed in ((magic, io.MAGIC_FEATURES + ["class"]),
+    for df, needed in ((magic, tb.MAGIC_FEATURES + ["class"]),
                        (gw, ["name", "mass_1_source", "mass_2_source", "luminosity_distance",
                              "network_matched_filter_snr"])):
         assert not df[needed].isna().any().any()
@@ -336,18 +333,18 @@ def test_pipeline_is_reproducible(tmp_path):
     write_magic_csv(magic_csv, header=True, n=500, seed=12)
     make_gwtc_raw().to_csv(gw_csv, index=False)
     kw = dict(n_mc=1000, n_boot=300)
-    a = tp.run(magic_csv, gw_csv, tmp_path / "p1", tmp_path / "r1", **kw)
-    b = tp.run(magic_csv, gw_csv, tmp_path / "p2", tmp_path / "r2", **kw)
+    a = tb.run(magic_csv, gw_csv, tmp_path / "p1", tmp_path / "r1", **kw)
+    b = tb.run(magic_csv, gw_csv, tmp_path / "p2", tmp_path / "r2", **kw)
     for key in ("table1", "table2", "gwtc1_corr", "magic_normality"):
         pd.testing.assert_frame_equal(pd.read_csv(a[key]), pd.read_csv(b[key]))
 
 
 def _separable(n=300, seed=0):
     rng = np.random.default_rng(seed)
-    g = rng.normal(0, 1, (n, len(io.MAGIC_FEATURES)))
-    h = rng.normal(5, 1, (n, len(io.MAGIC_FEATURES)))
-    df = pd.DataFrame(np.vstack([g, h]), columns=io.MAGIC_FEATURES)
-    df[io.MAGIC_CLASS] = ["g"] * n + ["h"] * n
+    g = rng.normal(0, 1, (n, len(tb.MAGIC_FEATURES)))
+    h = rng.normal(5, 1, (n, len(tb.MAGIC_FEATURES)))
+    df = pd.DataFrame(np.vstack([g, h]), columns=tb.MAGIC_FEATURES)
+    df[tb.MAGIC_CLASS] = ["g"] * n + ["h"] * n
     return df
 
 
@@ -357,19 +354,19 @@ def test_confusion_matrix_known_values():
 
 
 def test_knn_sweep_separable_data_is_accurate():
-    out = tp.knn_depth_sweep(_separable())
+    out = tb.knn_depth_sweep(_separable())
     assert out[out["model"] == "knn"]["test_acc"].max() > 0.95
 
 
 def test_tree_depth_one_has_two_leaves():
-    Xtr, Xte, ytr, yte = tp._split(_separable())
+    Xtr, Xte, ytr, yte = tb._split(_separable())
     t = DecisionTreeClassifier(max_depth=1, random_state=0).fit(Xtr, ytr)
     assert t.get_n_leaves() == 2
 
 
 def test_final_models_shapes():
-    metrics, thr, imp = tp.final_models(_separable())
+    metrics, thr, imp = tb.final_models(_separable())
     assert set(metrics["model"]) == {"knn", "tree"}
     assert len(thr) == 8
-    assert len(imp) == 2 * len(io.MAGIC_FEATURES)
+    assert len(imp) == 2 * len(tb.MAGIC_FEATURES)
     assert metrics["f1"].between(0, 1).all()
